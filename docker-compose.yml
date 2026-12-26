@@ -1,0 +1,60 @@
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: helpdesk
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env first}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?}
+      MCP_DB_PASSWORD: ${MCP_DB_PASSWORD:?}
+    volumes:
+      - ./db:/docker-entrypoint-initdb.d:ro
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # Over TCP: the temporary server that runs the init scripts listens only on a socket.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "helpdesk"]
+      interval: 3s
+      retries: 20
+
+  # Not published to the host: only the app can reach the employee records.
+  mcp:
+    build: .
+    image: hr-it-helpdesk
+    command: ["python", "-m", "helpdesk.mcp_server"]
+    environment:
+      MCP_HOST: 0.0.0.0
+      MCP_SERVICE_TOKEN: ${MCP_SERVICE_TOKEN:?}
+      MCP_DATABASE_URL: postgresql://helpdesk_mcp:${MCP_DB_PASSWORD}@db:5432/helpdesk
+      MONDAY_API_TOKEN: ${MONDAY_API_TOKEN:-}
+      MONDAY_BOARD_ID: ${MONDAY_BOARD_ID:-}
+    depends_on:
+      db: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('127.0.0.1', 8001), 2)"]
+      interval: 3s
+      retries: 20
+
+  app:
+    build: .
+    image: hr-it-helpdesk
+    ports: ["127.0.0.1:8000:8000"]
+    environment:
+      LLM_MODEL: ${LLM_MODEL:-anthropic:claude-opus-5-6}
+      GUARD_MODEL: ${GUARD_MODEL:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      GOOGLE_API_KEY: ${GOOGLE_API_KEY:-}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      MCP_URL: http://mcp:8001/mcp
+      MCP_SERVICE_TOKEN: ${MCP_SERVICE_TOKEN:?}
+      APP_DATABASE_URL: postgresql://helpdesk_app:${APP_DB_PASSWORD}@db:5432/helpdesk
+    depends_on:
+      db: {condition: service_healthy}
+      mcp: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
+      interval: 5s
+      retries: 24
+
+volumes:
+  pgdata:

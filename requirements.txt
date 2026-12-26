@@ -1,0 +1,19 @@
+fastapi==0.168.5
+uvicorn[standard]==0.58.0
+python-multipart==0.0.37
+pydantic-settings==2.16.4
+httpx==0.29.0
+langgraph==1.3.6
+langchain==1.7.1
+langchain-anthropic==1.9.3
+langchain-openai==1.8.11
+langchain-google-genai==4.6.1
+langchain-groq==1.2.1
+langchain-mcp-adapters==0.3.2
+mcp==1.30.0
+psycopg[binary]==3.3.11
+pgvector==0.5.1
+fastembed==0.10.0
+faster-whisper==1.2.1
+av==16.1.0  # newer PyAV drops an argument faster-whisper 1.2.1 passes
+piper-tts==1.9.2
