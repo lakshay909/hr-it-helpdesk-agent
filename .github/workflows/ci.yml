@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: cp .env.example .env
+      - run: ./setup-env.sh
       - run: docker compose up --build --wait --wait-timeout 180
       - name: Injection is blocked end to end (needs no LLM key)
         run: |

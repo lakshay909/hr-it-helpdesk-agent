@@ -20,14 +20,14 @@ its policies are fictional.
 With Docker:
 
 ```bash
-cp .env.example .env      # then add one LLM key
+./setup-env.sh            # creates .env; then add one LLM key
 docker compose up --build
 ```
 
 Without Docker (Python 3.12):
 
 ```bash
-cp .env.example .env      # then add one LLM key
+./setup-env.sh            # creates .env; then add one LLM key
 python3.12 -m venv .venv && . .venv/bin/activate
 pip install -r requirements-dev.txt
 python dev.py
