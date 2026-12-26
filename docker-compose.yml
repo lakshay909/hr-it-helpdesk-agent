@@ -4,7 +4,7 @@ services:
     environment:
       POSTGRES_USER: postgres
       POSTGRES_DB: helpdesk
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run ./setup-env.sh first}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
       APP_DB_PASSWORD: ${APP_DB_PASSWORD:?}
       MCP_DB_PASSWORD: ${MCP_DB_PASSWORD:?}
     volumes:
